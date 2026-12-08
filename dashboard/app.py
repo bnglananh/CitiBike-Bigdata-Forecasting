@@ -1185,13 +1185,62 @@ with tab3:
             st.plotly_chart(fig_bar_st, use_container_width=True)
 
         with col_s2:
-            st.markdown('<div class="box-title" style="font-size: 1.0rem;">Bảng dữ liệu Top Trạm:</div>', unsafe_allow_html=True)
-            st.dataframe(
-                df_station[['station_name', 'station_id', 'total_trips', 'lat', 'lng']]
-                .rename(columns={'station_name': 'Tên trạm', 'station_id': 'Mã ID', 'total_trips': 'Tổng lượt', 'lat': 'Vĩ độ', 'lng': 'Kinh độ'}),
-                use_container_width=True,
-                height=520
+            df_st_sorted = df_station.sort_values('total_trips', ascending=False).reset_index(drop=True)
+            max_st_trips = float(df_st_sorted['total_trips'].max()) if len(df_st_sorted) > 0 else 1.0
+
+            st_rows_html = []
+            for idx_s, row_s in df_st_sorted.iterrows():
+                rank_num = idx_s + 1
+                trips_val = int(row_s['total_trips'])
+                pct_w = min(100.0, (trips_val / max_st_trips) * 100.0)
+                if rank_num == 1:
+                    rank_badge = '<span style="background:#FEF3C7;color:#B45309;padding:3px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">🥇 #1</span>'
+                    bar_col = '#DC2626'
+                elif rank_num == 2:
+                    rank_badge = '<span style="background:#F1F5F9;color:#334155;padding:3px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">🥈 #2</span>'
+                    bar_col = '#EA580C'
+                elif rank_num == 3:
+                    rank_badge = '<span style="background:#FFEDD5;color:#9A3412;padding:3px 8px;border-radius:999px;font-weight:800;font-size:0.76rem;">🥉 #3</span>'
+                    bar_col = '#D97706'
+                else:
+                    rank_badge = f'<span style="color:#64748B;font-weight:700;font-size:0.80rem;">#{rank_num}</span>'
+                    bar_col = '#0B4DA2' if rank_num <= 10 else '#64748B'
+
+                row_bg = '#FFFBEB' if rank_num == 1 else ('#FFFFFF' if idx_s % 2 == 0 else '#F8FAFC')
+                st_rows_html.append(
+                    f'<tr style="background:{row_bg};border-bottom:1px solid #E2E8F0;">'
+                    f'<td style="padding:10px 10px;text-align:center;white-space:nowrap;">{rank_badge}</td>'
+                    f'<td style="padding:10px 10px;">'
+                    f'<div style="font-weight:700;color:#0F172A;font-size:0.86rem;line-height:1.25;">{row_s["station_name"]}</div>'
+                    f'<div style="font-size:0.73rem;color:#64748B;margin-top:2px;">ID: {row_s["station_id"]} • {float(row_s["lat"]):.4f}, {float(row_s["lng"]):.4f}</div>'
+                    f'</td>'
+                    f'<td style="padding:10px 12px;text-align:right;min-width:110px;">'
+                    f'<div style="font-weight:800;color:#0F172A;font-size:0.88rem;">{trips_val:,}</div>'
+                    f'<div style="width:100%;height:5px;background:#E2E8F0;border-radius:999px;margin-top:4px;overflow:hidden;">'
+                    f'<div style="width:{pct_w:.1f}%;height:100%;background:{bar_col};border-radius:999px;"></div>'
+                    f'</div>'
+                    f'</td>'
+                    f'</tr>'
+                )
+
+            st_table_html = (
+                '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,0.04);overflow:hidden;">'
+                '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0F172A;color:#FFFFFF;">'
+                '<span style="font-weight:700;font-size:0.92rem;">📍 Bảng xếp hạng Top 20 Trạm</span>'
+                '<span style="background:rgba(255,255,255,0.14);color:#E2E8F0;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;">NYC HOTSPOTS</span>'
+                '</div>'
+                '<div style="max-height:535px;overflow-y:auto;">'
+                '<table style="width:100%;border-collapse:collapse;">'
+                '<thead style="position:sticky;top:0;z-index:2;background:#F1F5F9;border-bottom:1px solid #CBD5E1;">'
+                '<tr style="color:#475569;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">'
+                '<th style="padding:8px 10px;text-align:center;width:62px;">Hạng</th>'
+                '<th style="padding:8px 10px;text-align:left;">Trạm &amp; Tọa độ GPS</th>'
+                '<th style="padding:8px 12px;text-align:right;">Tổng lượt</th>'
+                '</tr></thead>'
+                '<tbody>' + "".join(st_rows_html) + '</tbody>'
+                '</table></div></div>'
             )
+            st.markdown(st_table_html, unsafe_allow_html=True)
     else:
         st.info("Chưa có dữ liệu `by_station.parquet`.")
 
