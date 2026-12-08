@@ -1244,6 +1244,117 @@ with tab4:
     table_html = table_header + "".join(table_rows) + table_footer
     st.markdown(table_html, unsafe_allow_html=True)
 
+    # Explainable AI: Feature Importance của Random Forest (đặt trên phần Tổng kết & Kết luận)
+    if model_artifact is not None and 'model' in model_artifact and hasattr(model_artifact['model'], 'feature_importances_'):
+        st.markdown('<div style="margin-top: 16px;"></div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(
+                '<div class="sim-header"><span>🔍 Giải thích Mô hình (Explainable AI) — Mức độ Quan trọng của 16 Đặc trưng</span>'
+                '<span class="sim-tag-live">Random Forest Feature Importance</span></div>',
+                unsafe_allow_html=True
+            )
+            feat_labels = {
+                'lag_1': 'lag_1 • 1 giờ trước',
+                'roll_mean_3': 'roll_mean_3 • TB 3 giờ gần nhất',
+                'station_mean': 'station_mean • TB lịch sử trạm',
+                'lag_24': 'lag_24 • Cùng giờ hôm trước',
+                'lag_168': 'lag_168 • Cùng giờ tuần trước',
+                'hour_sin': 'hour_sin • Chu kỳ giờ (Sin)',
+                'hour_cos': 'hour_cos • Chu kỳ giờ (Cos)',
+                'hour': 'hour • Khung giờ (0-23)',
+                'is_peak': 'is_peak • Giờ cao điểm',
+                'dow_sin': 'dow_sin • Chu kỳ thứ (Sin)',
+                'dow_cos': 'dow_cos • Chu kỳ thứ (Cos)',
+                'dow': 'dow • Thứ trong tuần',
+                'is_weekend': 'is_weekend • Cuối tuần',
+                'lat': 'lat • Vĩ độ trạm',
+                'lng': 'lng • Kinh độ trạm',
+                'month': 'month • Tháng trong năm'
+            }
+            feat_groups = {
+                'lag_1': 'Biến trễ & trượt', 'lag_24': 'Biến trễ & trượt',
+                'lag_168': 'Biến trễ & trượt', 'roll_mean_3': 'Biến trễ & trượt',
+                'hour_sin': 'Chu kỳ Sin/Cos', 'hour_cos': 'Chu kỳ Sin/Cos',
+                'dow_sin': 'Chu kỳ Sin/Cos', 'dow_cos': 'Chu kỳ Sin/Cos',
+                'hour': 'Biến lịch', 'dow': 'Biến lịch', 'month': 'Biến lịch',
+                'is_weekend': 'Biến lịch', 'is_peak': 'Biến lịch',
+                'lat': 'Không gian & trạm', 'lng': 'Không gian & trạm', 'station_mean': 'Không gian & trạm'
+            }
+            rf_feats = model_artifact.get('features', [])
+            rf_imps = model_artifact['model'].feature_importances_ * 100.0
+            df_imp_all = pd.DataFrame({
+                'raw': rf_feats,
+                'Đặc trưng': [feat_labels.get(f, f) for f in rf_feats],
+                'Nhóm': [feat_groups.get(f, 'Khác') for f in rf_feats],
+                'Tầm quan trọng (%)': rf_imps
+            }).sort_values('Tầm quan trọng (%)', ascending=False).reset_index(drop=True)
+
+            col_fi_bar, col_fi_donut = st.columns([7, 5], gap="large")
+
+            with col_fi_bar:
+                df_top8 = df_imp_all.head(8).iloc[::-1].reset_index(drop=True)
+                bar_colors = ['#94A3B8', '#94A3B8', '#64748B', '#64748B', '#38BDF8', '#0EA5E9', '#2563EB', '#1E3A8A']
+                fig_imp = go.Figure(go.Bar(
+                    x=df_top8['Tầm quan trọng (%)'],
+                    y=df_top8['Đặc trưng'],
+                    orientation='h',
+                    marker=dict(color=bar_colors[:len(df_top8)], line=dict(width=0)),
+                    text=[f"<b>{v:.1f}%</b>" for v in df_top8['Tầm quan trọng (%)']],
+                    textposition='outside',
+                    textfont=dict(size=12, color='#0F172A'),
+                    hovertemplate='<b>%{y}</b><br>Đóng góp: %{x:.2f}%<extra></extra>'
+                ))
+                fig_imp.update_layout(
+                    title=dict(text='Top 8 Đặc trưng Ảnh hưởng Mạnh nhất', font=dict(size=13, color='#334155'), x=0),
+                    height=330,
+                    margin=dict(l=10, r=55, t=35, b=15),
+                    plot_bgcolor='white',
+                    paper_bgcolor='white',
+                    xaxis=dict(
+                        showgrid=True, gridcolor='#F1F5F9', zeroline=False,
+                        range=[0, max(62, float(df_top8['Tầm quan trọng (%)'].max()) + 10)],
+                        title=dict(text='Tỷ trọng đóng góp (%)', font=dict(size=11, color='#64748B')),
+                        tickfont=dict(size=11, color='#64748B')
+                    ),
+                    yaxis=dict(showgrid=False, tickfont=dict(size=12, color='#1E293B'))
+                )
+                st.plotly_chart(fig_imp, use_container_width=True)
+
+            with col_fi_donut:
+                df_grp = df_imp_all.groupby('Nhóm', as_index=False)['Tầm quan trọng (%)'].sum().sort_values('Tầm quan trọng (%)', ascending=False)
+                grp_color_map = {
+                    'Biến trễ & trượt': '#2563EB',
+                    'Chu kỳ Sin/Cos': '#7C3AED',
+                    'Biến lịch': '#F59E0B',
+                    'Không gian & trạm': '#10B981'
+                }
+                fig_grp = go.Figure(go.Pie(
+                    labels=df_grp['Nhóm'],
+                    values=df_grp['Tầm quan trọng (%)'],
+                    hole=0.60,
+                    marker=dict(colors=[grp_color_map.get(g, '#94A3B8') for g in df_grp['Nhóm']], line=dict(color='white', width=2)),
+                    textinfo='percent',
+                    textposition='outside',
+                    textfont=dict(size=11, color='#1E293B'),
+                    hovertemplate='<b>%{label}</b><br>Tổng đóng góp: %{value:.1f}%<extra></extra>'
+                ))
+                top3_sum = float(df_imp_all.head(3)['Tầm quan trọng (%)'].sum())
+                fig_grp.update_layout(
+                    title=dict(text='Phân bổ theo 4 Nhóm Đặc trưng', font=dict(size=13, color='#334155'), x=0.5),
+                    height=225,
+                    margin=dict(l=10, r=10, t=35, b=5),
+                    showlegend=True,
+                    legend=dict(orientation='h', yanchor='bottom', y=-0.22, xanchor='center', x=0.5, font=dict(size=10.5)),
+                    annotations=[dict(text=f"<b>{top3_sum:.1f}%</b><br><span style='font-size:10px;color:#64748B'>Top 3 Lags</span>", x=0.5, y=0.5, font_size=15, font_color='#1E3A8A', showarrow=False)]
+                )
+                st.plotly_chart(fig_grp, use_container_width=True)
+                st.markdown(
+                    f'<div style="background:#EFF6FF;border-left:4px solid #2563EB;border-radius:8px;padding:10px 12px;font-size:0.82rem;color:#1E3A8A;line-height:1.45;margin-top:4px;">'
+                    f'<b>💡 Nhận định XAI:</b> Ba biến trễ (<b>lag_1</b>, <b>lag_168</b>, <b>lag_24</b>) chi phối <b>{top3_sum:.1f}%</b> quyết định dự báo, khẳng định tính quán tính ngắn hạn và chu kỳ tuần hoàn mạnh mẽ của nhu cầu thuê xe đô thị.'
+                    f'</div>',
+                    unsafe_allow_html=True
+                )
+
     st.markdown("""
     <div class="content-box" style="border: 1px solid #E2E8F0; background: #FFFFFF; border-radius: 14px; padding: 22px 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); margin-top: 16px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; border-bottom: 1px solid #F1F5F9; padding-bottom: 10px;">
@@ -1288,54 +1399,6 @@ with tab4:
         </div>
     </div>
     """, unsafe_allow_html=True)
-
-    # Explainable AI: Feature Importance của Random Forest
-    if model_artifact is not None and 'model' in model_artifact and hasattr(model_artifact['model'], 'feature_importances_'):
-        with st.container(border=True):
-            st.markdown('<div class="sim-header"><span>🔍 Giải thích Mô hình (Explainable AI) — Mức độ Quan trọng của 16 Đặc trưng</span><span class="sim-tag-live">Random Forest Feature Importance</span></div>', unsafe_allow_html=True)
-            feat_labels = {
-                'lag_1': 'lag_1 (1 giờ trước)',
-                'roll_mean_3': 'roll_mean_3 (TB 3 giờ gần nhất)',
-                'station_mean': 'station_mean (TB lịch sử trạm)',
-                'lag_24': 'lag_24 (Cùng giờ hôm trước)',
-                'lag_168': 'lag_168 (Cùng giờ tuần trước)',
-                'hour_sin': 'hour_sin (Chu kỳ giờ - Sin)',
-                'hour_cos': 'hour_cos (Chu kỳ giờ - Cos)',
-                'hour': 'hour (Khung giờ 0-23)',
-                'is_peak': 'is_peak (Cờ giờ cao điểm)',
-                'dow_sin': 'dow_sin (Chu kỳ thứ - Sin)',
-                'dow_cos': 'dow_cos (Chu kỳ thứ - Cos)',
-                'dow': 'dow (Thứ trong tuần)',
-                'is_weekend': 'is_weekend (Cờ cuối tuần)',
-                'lat': 'lat (Vĩ độ trạm)',
-                'lng': 'lng (Kinh độ trạm)',
-                'month': 'month (Tháng trong năm)'
-            }
-            rf_feats = model_artifact.get('features', [])
-            rf_imps = model_artifact['model'].feature_importances_
-            df_imp = pd.DataFrame({
-                'Đặc trưng': [feat_labels.get(f, f) for f in rf_feats],
-                'Tầm quan trọng (%)': rf_imps * 100.0
-            }).sort_values('Tầm quan trọng (%)', ascending=True)
-            fig_imp = px.bar(
-                df_imp,
-                x='Tầm quan trọng (%)',
-                y='Đặc trưng',
-                orientation='h',
-                text=df_imp['Tầm quan trọng (%)'].apply(lambda x: f"{x:.1f}%"),
-                color='Tầm quan trọng (%)',
-                color_continuous_scale='Blues'
-            )
-            fig_imp.update_layout(
-                height=420,
-                margin=dict(l=10, r=40, t=10, b=10),
-                plot_bgcolor='white',
-                coloraxis_showscale=False,
-                xaxis=dict(showgrid=True, gridcolor='#F1F5F9', title='Mức độ đóng góp vào quyết định dự báo (%)'),
-                yaxis=dict(showgrid=False, title='')
-            )
-            fig_imp.update_traces(textposition='outside')
-            st.plotly_chart(fig_imp, use_container_width=True)
 
 # ----------------------------------------------------
 # TAB 5: MÔ PHỎNG DỰ BÁO VÀ HỖ TRỢ ĐIỀU PHỐI (TEST INFERENCE & FUTURE FORECASTING)
