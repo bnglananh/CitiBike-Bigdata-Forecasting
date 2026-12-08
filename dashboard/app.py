@@ -185,7 +185,7 @@ def inject_css():
     .spec-role {
         font-size: 11px;
         font-weight: 700;
-        color: #7DD3FC;
+        color: #FDE047;
         text-transform: uppercase;
         letter-spacing: 0.06em;
     }
