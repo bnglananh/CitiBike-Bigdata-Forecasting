@@ -81,27 +81,17 @@ def inject_css():
         padding-bottom: 2rem !important;
     }
 
-    /* Hero Header - Compact & Refined */
+    /* Hero Header - Solid Enterprise Blue (No Gradient) */
     .hero-banner {
-        background: linear-gradient(125deg, var(--primary-dark) 0%, var(--primary) 58%, #0277BD 100%);
+        background: var(--primary);
         border-radius: 20px;
         padding: 20px 26px 18px 26px;
         margin-bottom: 18px;
         color: #FFFFFF;
-        box-shadow: 0 10px 28px rgba(11, 77, 162, 0.16);
+        box-shadow: 0 8px 24px rgba(11, 77, 162, 0.16);
         border: 1px solid rgba(255, 255, 255, 0.14);
         position: relative;
         overflow: hidden;
-    }
-    .hero-banner::after {
-        content: "";
-        position: absolute;
-        top: -40%;
-        right: -8%;
-        width: 320px;
-        height: 320px;
-        background: radial-gradient(circle, rgba(0, 179, 230, 0.22) 0%, transparent 70%);
-        pointer-events: none;
     }
     .hero-top-kicker {
         display: flex;
