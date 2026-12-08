@@ -166,19 +166,21 @@ def inject_css():
         z-index: 1;
     }
     .spec-card {
-        background: rgba(255, 255, 255, 0.09);
+        background: rgba(7, 26, 61, 0.46);
         backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-top: 2px solid rgba(0, 179, 230, 0.8);
         border-radius: 12px;
-        padding: 10px 12px;
+        padding: 11px 13px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 4px;
     }
     .spec-card:hover {
-        background: rgba(255, 255, 255, 0.15);
-        border-color: rgba(0, 179, 230, 0.65);
+        background: rgba(7, 26, 61, 0.62);
+        border-color: rgba(0, 179, 230, 0.95);
         transform: translateY(-2px);
     }
     .spec-head {
@@ -193,13 +195,13 @@ def inject_css():
     .spec-role {
         font-size: 11px;
         font-weight: 700;
-        color: #BAE6FD;
+        color: #7DD3FC;
         text-transform: uppercase;
         letter-spacing: 0.06em;
     }
     .spec-tech {
         font-size: 16px;
-        font-weight: 700;
+        font-weight: 800;
         color: #FFFFFF;
         line-height: 1.25;
         white-space: nowrap;
@@ -208,8 +210,8 @@ def inject_css():
     }
     .spec-desc {
         font-size: 12.5px;
-        color: rgba(226, 242, 255, 0.85);
-        line-height: 1.35;
+        color: #E2E8F0;
+        line-height: 1.38;
     }
 
     /* Metric KPI Grid - Uniform Height & Alignment */
