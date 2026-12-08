@@ -1289,6 +1289,54 @@ with tab4:
     </div>
     """, unsafe_allow_html=True)
 
+    # Explainable AI: Feature Importance của Random Forest
+    if model_artifact is not None and 'model' in model_artifact and hasattr(model_artifact['model'], 'feature_importances_'):
+        with st.container(border=True):
+            st.markdown('<div class="sim-header"><span>🔍 Giải thích Mô hình (Explainable AI) — Mức độ Quan trọng của 16 Đặc trưng</span><span class="sim-tag-live">Random Forest Feature Importance</span></div>', unsafe_allow_html=True)
+            feat_labels = {
+                'lag_1': 'lag_1 (1 giờ trước)',
+                'roll_mean_3': 'roll_mean_3 (TB 3 giờ gần nhất)',
+                'station_mean': 'station_mean (TB lịch sử trạm)',
+                'lag_24': 'lag_24 (Cùng giờ hôm trước)',
+                'lag_168': 'lag_168 (Cùng giờ tuần trước)',
+                'hour_sin': 'hour_sin (Chu kỳ giờ - Sin)',
+                'hour_cos': 'hour_cos (Chu kỳ giờ - Cos)',
+                'hour': 'hour (Khung giờ 0-23)',
+                'is_peak': 'is_peak (Cờ giờ cao điểm)',
+                'dow_sin': 'dow_sin (Chu kỳ thứ - Sin)',
+                'dow_cos': 'dow_cos (Chu kỳ thứ - Cos)',
+                'dow': 'dow (Thứ trong tuần)',
+                'is_weekend': 'is_weekend (Cờ cuối tuần)',
+                'lat': 'lat (Vĩ độ trạm)',
+                'lng': 'lng (Kinh độ trạm)',
+                'month': 'month (Tháng trong năm)'
+            }
+            rf_feats = model_artifact.get('features', [])
+            rf_imps = model_artifact['model'].feature_importances_
+            df_imp = pd.DataFrame({
+                'Đặc trưng': [feat_labels.get(f, f) for f in rf_feats],
+                'Tầm quan trọng (%)': rf_imps * 100.0
+            }).sort_values('Tầm quan trọng (%)', ascending=True)
+            fig_imp = px.bar(
+                df_imp,
+                x='Tầm quan trọng (%)',
+                y='Đặc trưng',
+                orientation='h',
+                text=df_imp['Tầm quan trọng (%)'].apply(lambda x: f"{x:.1f}%"),
+                color='Tầm quan trọng (%)',
+                color_continuous_scale='Blues'
+            )
+            fig_imp.update_layout(
+                height=420,
+                margin=dict(l=10, r=40, t=10, b=10),
+                plot_bgcolor='white',
+                coloraxis_showscale=False,
+                xaxis=dict(showgrid=True, gridcolor='#F1F5F9', title='Mức độ đóng góp vào quyết định dự báo (%)'),
+                yaxis=dict(showgrid=False, title='')
+            )
+            fig_imp.update_traces(textposition='outside')
+            st.plotly_chart(fig_imp, use_container_width=True)
+
 # ----------------------------------------------------
 # TAB 5: MÔ PHỎNG DỰ BÁO VÀ HỖ TRỢ ĐIỀU PHỐI (TEST INFERENCE & FUTURE FORECASTING)
 # ----------------------------------------------------
@@ -1688,6 +1736,175 @@ with tab5:
                         f'</div></div>'
                     )
                 st.markdown(f_ticket_html, unsafe_allow_html=True)
+
+        # Hàng mở rộng: Đường cong dự báo 24h & Bảng cảnh báo toàn mạng lưới
+        if model_artifact is not None and 'model' in model_artifact:
+            rf_model = model_artifact['model']
+            col_curve, col_network = st.columns([6, 6], gap="large")
+
+            with col_curve:
+                with st.container(border=True):
+                    st.markdown(
+                        f'<div class="sim-header"><span>📈 Đường cong Dự báo 24 Giờ ({future_date.strftime("%d/%m/%Y")})</span>'
+                        f'<span class="sim-tag-live">{sel_future_station[:22]}</span></div>',
+                        unsafe_allow_html=True
+                    )
+                    # Lấy trung bình theo giờ của trạm nếu có trong df_map
+                    st_hourly_map = {}
+                    if df_map is not None and sel_future_station in df_map['station_name'].values:
+                        sub_m = df_map[df_map['station_name'] == sel_future_station]
+                        st_hourly_map = dict(zip(sub_m['h'].astype(int), sub_m['avg_trips'].astype(float)))
+
+                    rows_24h = []
+                    for h_i in range(24):
+                        is_pk_h = 1 if (f_is_weekend == 0 and h_i in [7, 8, 9, 17, 18, 19]) else 0
+                        base_h = st_hourly_map.get(h_i, st_mean * (1.25 if is_pk_h else 0.85))
+                        prev_h = st_hourly_map.get((h_i - 1) % 24, st_mean * 0.9)
+                        lag1_h = user_lag1 if h_i == future_hour else int(round(prev_h))
+                        lag24_h = int(round(base_h))
+                        lag168_h = int(round(base_h * (0.95 if f_is_weekend else 1.05)))
+                        rows_24h.append({
+                            'hour': h_i,
+                            'dow': f_dow,
+                            'month': f_month,
+                            'is_weekend': f_is_weekend,
+                            'is_peak': is_pk_h,
+                            'hour_sin': np.sin(2 * np.pi * h_i / 24.0),
+                            'hour_cos': np.cos(2 * np.pi * h_i / 24.0),
+                            'dow_sin': f_dow_sin,
+                            'dow_cos': f_dow_cos,
+                            'lag_1': lag1_h,
+                            'lag_24': lag24_h,
+                            'lag_168': lag168_h,
+                            'roll_mean_3': (lag1_h + lag24_h + lag168_h) / 3.0,
+                            'lat': st_lat,
+                            'lng': st_lng,
+                            'station_mean': st_mean
+                        })
+                    df_24h_in = pd.DataFrame(rows_24h)[FEATURES]
+                    preds_24h = np.maximum(0, np.round(rf_model.predict(df_24h_in))).astype(int)
+                    preds_24h[future_hour] = future_demand
+
+                    fig_24h = go.Figure()
+                    fig_24h.add_trace(go.Scatter(
+                        x=list(range(24)),
+                        y=preds_24h,
+                        mode='lines+markers',
+                        name='Dự báo (xe/giờ)',
+                        line=dict(color='#2563EB', width=3),
+                        fill='tozeroy',
+                        fillcolor='rgba(37, 99, 235, 0.12)',
+                        marker=dict(size=6, color='#2563EB')
+                    ))
+                    fig_24h.add_trace(go.Scatter(
+                        x=[future_hour],
+                        y=[future_demand],
+                        mode='markers+text',
+                        name='Giờ đang chọn',
+                        text=[f"{future_demand} xe"],
+                        textposition='top center',
+                        marker=dict(size=12, color='#DC2626', line=dict(width=2, color='white'))
+                    ))
+                    fig_24h.add_hline(
+                        y=18,
+                        line_dash='dash',
+                        line_color='#EF4444',
+                        annotation_text='Ngưỡng cảnh báo (18 xe)',
+                        annotation_position='top left'
+                    )
+                    fig_24h.update_layout(
+                        height=280,
+                        margin=dict(l=10, r=15, t=25, b=10),
+                        plot_bgcolor='white',
+                        showlegend=False,
+                        xaxis=dict(title='Khung giờ trong ngày (0h - 23h)', dtick=3, showgrid=True, gridcolor='#F1F5F9'),
+                        yaxis=dict(title='Số lượt dự báo', showgrid=True, gridcolor='#F1F5F9', rangemode='tozero')
+                    )
+                    st.plotly_chart(fig_24h, use_container_width=True)
+
+            with col_network:
+                with st.container(border=True):
+                    st.markdown(
+                        f'<div class="sim-header"><span>🚨 Cảnh báo Điều phối Toàn mạng lưới ({future_hour:02d}:00)</span>'
+                        f'<span class="sim-tag-live">Top 5 Trạm Rủi ro Cao nhất</span></div>',
+                        unsafe_allow_html=True
+                    )
+                    net_stations = df_station if (df_station is not None and len(df_station) > 0) else None
+                    if net_stations is not None:
+                        net_rows = []
+                        net_names = []
+                        for _, s_row in net_stations.iterrows():
+                            s_name = s_row['station_name']
+                            s_lat_i = float(s_row['lat'])
+                            s_lng_i = float(s_row['lng'])
+                            if df_test_sample is not None and s_name in df_test_sample['station_name'].values:
+                                s_mean_i = float(df_test_sample[df_test_sample['station_name'] == s_name]['station_mean'].mean())
+                            elif df_map is not None and s_name in df_map['station_name'].values:
+                                s_mean_i = float(df_map[df_map['station_name'] == s_name]['avg_trips'].mean())
+                            else:
+                                s_mean_i = 7.5
+
+                            if df_map is not None and s_name in df_map['station_name'].values:
+                                sub_s = df_map[df_map['station_name'] == s_name]
+                                s_h_map = dict(zip(sub_s['h'].astype(int), sub_s['avg_trips'].astype(float)))
+                                l1_i = user_lag1 if s_name == sel_future_station else int(round(s_h_map.get((future_hour - 1) % 24, s_mean_i)))
+                                l24_i = int(round(s_h_map.get(future_hour, s_mean_i)))
+                            else:
+                                l1_i = user_lag1 if s_name == sel_future_station else int(round(s_mean_i * (1.3 if f_is_peak else 0.85)))
+                                l24_i = int(round(s_mean_i * (1.2 if f_is_peak else 0.9)))
+                            l168_i = int(round(l24_i * 1.05))
+                            net_names.append(s_name)
+                            net_rows.append({
+                                'hour': future_hour, 'dow': f_dow, 'month': f_month,
+                                'is_weekend': f_is_weekend, 'is_peak': f_is_peak,
+                                'hour_sin': f_hour_sin, 'hour_cos': f_hour_cos,
+                                'dow_sin': f_dow_sin, 'dow_cos': f_dow_cos,
+                                'lag_1': l1_i, 'lag_24': l24_i, 'lag_168': l168_i,
+                                'roll_mean_3': (l1_i + l24_i + l168_i) / 3.0,
+                                'lat': s_lat_i, 'lng': s_lng_i, 'station_mean': s_mean_i
+                            })
+                        df_net_in = pd.DataFrame(net_rows)[FEATURES]
+                        net_preds = np.maximum(0, np.round(rf_model.predict(df_net_in))).astype(int)
+                        df_net_res = pd.DataFrame({
+                            'Trạm': net_names,
+                            'Dự báo': net_preds
+                        }).sort_values('Dự báo', ascending=False).head(5).reset_index(drop=True)
+
+                        net_html_rows = []
+                        for idx_n, r_n in df_net_res.iterrows():
+                            val_p = int(r_n['Dự báo'])
+                            if val_p >= 18:
+                                badge_n = '<span style="background:#FEE2E2;color:#DC2626;padding:2px 8px;border-radius:6px;font-weight:700;font-size:0.75rem;">🔴 CẦN CẤP XE</span>'
+                                act_n = f"Bù +{max(10, val_p - 5)} xe"
+                            elif val_p >= 12:
+                                badge_n = '<span style="background:#FEF3C7;color:#D97706;padding:2px 8px;border-radius:6px;font-weight:700;font-size:0.75rem;">🟡 THEO DÕI</span>'
+                                act_n = "Dự phòng 5-8 xe"
+                            else:
+                                badge_n = '<span style="background:#DCFCE7;color:#16A34A;padding:2px 8px;border-radius:6px;font-weight:700;font-size:0.75rem;">🟢 CÂN BẰNG</span>'
+                                act_n = "Ổn định"
+                            net_html_rows.append(
+                                f'<tr style="border-bottom:1px solid #F1F5F9;">'
+                                f'<td style="padding:8px 6px;font-weight:700;color:#475569;">#{idx_n+1}</td>'
+                                f'<td style="padding:8px 6px;font-weight:600;color:#0F172A;">{r_n["Trạm"]}</td>'
+                                f'<td style="padding:8px 6px;text-align:right;font-weight:800;color:#1E293B;">{val_p} xe</td>'
+                                f'<td style="padding:8px 6px;text-align:center;">{badge_n}</td>'
+                                f'<td style="padding:8px 6px;text-align:right;font-size:0.8rem;color:#475569;">{act_n}</td>'
+                                f'</tr>'
+                            )
+                        net_table_html = (
+                            '<table style="width:100%;border-collapse:collapse;font-size:0.85rem;margin-top:6px;">'
+                            '<thead><tr style="border-bottom:2px solid #E2E8F0;color:#64748B;font-size:0.76rem;text-transform:uppercase;">'
+                            '<th style="padding:6px;text-align:left;">Top</th>'
+                            '<th style="padding:6px;text-align:left;">Tên trạm</th>'
+                            '<th style="padding:6px;text-align:right;">Dự báo</th>'
+                            '<th style="padding:6px;text-align:center;">Trạng thái</th>'
+                            '<th style="padding:6px;text-align:right;">Khuyến nghị</th>'
+                            '</tr></thead><tbody>' + "".join(net_html_rows) + '</tbody></table>'
+                            '<div style="margin-top:10px;font-size:0.78rem;color:#64748B;">⚡ Chạy suy luận đồng thời trên Top 20 trạm bận nhất NYC bằng Random Forest (&lt; 20ms).</div>'
+                        )
+                        st.markdown(net_table_html, unsafe_allow_html=True)
+                    else:
+                        st.info("Chưa có dữ liệu Top 20 trạm (by_station.parquet).")
 
 # Footer
 st.markdown("---")
