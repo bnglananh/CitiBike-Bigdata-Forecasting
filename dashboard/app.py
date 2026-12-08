@@ -28,206 +28,295 @@ st.set_page_config(
 )
 
 # ==========================================
-# GIAO DIỆN HIỆN ĐẠI (CUSTOM CSS STYLING)
+# GIAO DIỆN HIỆN ĐẠI (CSS + HERO + KPI FUNCTIONS)
 # ==========================================
-st.markdown("""
+def inject_css():
+    st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    
-    html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --primary: #0B4DA2;
+        --primary-dark: #073370;
+        --accent: #00B3E6;
+        --success: #12A150;
+        --text: #0F172A;
+        --muted: #64748B;
+        --bg-page: #F8FAFC;
+        --bg-card: #FFFFFF;
+        --bg-subtle: #F1F5F9;
+        --border-card: #E2E8F0;
+        --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+        --shadow-hover: 0 8px 22px rgba(11, 77, 162, 0.10);
     }
-    
-    /* Hero Header */
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --bg-page: #0B1120;
+            --bg-card: #111827;
+            --bg-subtle: #1E293B;
+            --border-card: #1F2937;
+            --success: #22C55E;
+            --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.35);
+            --shadow-hover: 0 10px 24px rgba(0, 179, 230, 0.15);
+        }
+    }
+
+    html, body, [class*="css"] {
+        font-family: 'Be Vietnam Pro', sans-serif !important;
+    }
+
+    /* Ẩn header mặc định Streamlit & giảm khoảng trống đầu trang */
+    header[data-testid="stHeader"] {
+        display: none !important;
+    }
+    .stApp {
+        background-color: var(--bg-page) !important;
+        color: var(--text);
+    }
+    .block-container {
+        padding-top: 1.5rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    /* Hero Header - Solid Enterprise Blue (No Gradient) */
     .hero-banner {
-        background: linear-gradient(135deg, #070D18 0%, #0F172A 45%, #13233D 100%);
-        border-radius: 18px;
-        padding: 28px 32px 24px 32px;
-        margin-bottom: 24px;
-        color: white;
-        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: var(--primary);
+        border-radius: 20px;
+        padding: 20px 26px 18px 26px;
+        margin-bottom: 18px;
+        color: #FFFFFF;
+        box-shadow: 0 8px 24px rgba(11, 77, 162, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         position: relative;
+        overflow: hidden;
     }
     .hero-top-kicker {
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
+        gap: 10px;
+        margin-bottom: 8px;
         flex-wrap: wrap;
+        position: relative;
+        z-index: 1;
     }
     .kicker-badge {
-        background: rgba(56, 189, 248, 0.15);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        color: #38BDF8;
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        padding: 3px 10px;
-        border-radius: 6px;
+        background: #FFFFFF;
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        padding: 3px 11px;
+        border-radius: 999px;
         text-transform: uppercase;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
     }
     .kicker-dataset {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        color: #94A3B8;
-        font-size: 0.78rem;
-        padding: 3px 10px;
-        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #E2F1FF;
+        font-size: 12px;
+        padding: 3px 12px;
+        border-radius: 999px;
     }
     .kicker-dataset strong {
-        color: #F8FAFC;
-        font-weight: 600;
+        color: #FFFFFF;
+        font-weight: 700;
     }
     .hero-title {
-        font-size: 2.15rem;
+        font-size: clamp(26px, 2.4vw, 38px);
         font-weight: 800;
         letter-spacing: -0.02em;
         margin: 0;
-        background: linear-gradient(90deg, #FFFFFF 0%, #E0F2FE 45%, #7DD3FC 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        line-height: 1.3;
+        color: #FFFFFF;
+        line-height: 1.22;
+        position: relative;
+        z-index: 1;
     }
     .hero-subtitle {
-        font-size: 1.0rem;
-        color: #CBD5E1;
-        margin-top: 8px;
-        margin-bottom: 22px;
-        font-weight: 400;
+        font-size: 15px;
+        color: #F8FAFC;
+        margin-top: 6px;
+        margin-bottom: 14px;
+        font-weight: 500;
         line-height: 1.5;
-    }
-    .hero-specs-header {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #94A3B8;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .hero-specs-header::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: rgba(255, 255, 255, 0.12);
     }
     .specs-grid {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
         width: 100%;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        position: relative;
+        z-index: 1;
     }
     .spec-card {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.10);
-        border-radius: 10px;
-        padding: 12px 14px;
-        transition: all 0.2s ease;
+        background: rgba(7, 26, 61, 0.46);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-top: 2px solid rgba(0, 179, 230, 0.8);
+        border-radius: 12px;
+        padding: 11px 13px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        gap: 4px;
     }
     .spec-card:hover {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(56, 189, 248, 0.4);
+        background: rgba(7, 26, 61, 0.62);
+        border-color: rgba(0, 179, 230, 0.95);
         transform: translateY(-2px);
     }
+    .spec-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .spec-icon {
+        font-size: 13px;
+        line-height: 1;
+    }
     .spec-role {
-        font-size: 0.70rem;
+        font-size: 11px;
         font-weight: 700;
+        color: #FDE047;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 4px;
+        letter-spacing: 0.06em;
     }
     .spec-tech {
-        font-size: 0.95rem;
-        font-weight: 700;
+        font-size: 16px;
+        font-weight: 800;
         color: #FFFFFF;
-        margin-bottom: 4px;
+        line-height: 1.25;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .spec-desc {
-        font-size: 0.75rem;
-        color: #94A3B8;
-        line-height: 1.35;
+        font-size: 12.5px;
+        color: #E2E8F0;
+        line-height: 1.38;
     }
-    /* Accent roles */
-    .role-storage { color: #38BDF8; }
-    .role-compute { color: #FB923C; }
-    .role-mllib   { color: #C084FC; }
-    .role-leakage { color: #34D399; }
-    .role-horizon { color: #FBBF24; }
 
-    /* Metric Cards */
-    .metric-grid {
+    /* Metric KPI Grid - Uniform Height & Alignment */
+    .kpi-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        margin-bottom: 24px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+        align-items: stretch;
     }
     .kpi-card {
-        background: white;
+        background: var(--bg-card);
         border-radius: 14px;
-        padding: 20px 22px;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        padding: 16px 18px;
+        border: 1px solid var(--border-card);
+        box-shadow: var(--shadow-card);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        box-sizing: border-box;
     }
     .kpi-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-        border-color: #CBD5E1;
+        box-shadow: var(--shadow-hover);
+        border-color: rgba(11, 77, 162, 0.35);
     }
-    .kpi-label {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #64748B;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-    }
-    .kpi-value {
-        font-size: 1.85rem;
-        font-weight: 800;
-        color: #0F172A;
-        margin-top: 4px;
-    }
-    .kpi-desc {
-        font-size: 0.82rem;
-        color: #10B981;
-        font-weight: 600;
-        margin-top: 4px;
+    .kpi-top {
         display: flex;
         align-items: center;
-        gap: 4px;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
     }
-    .kpi-desc.neutral {
-        color: #64748B;
+    .kpi-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .kpi-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(11, 77, 162, 0.08);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .kpi-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 2px 0 6px 0;
+    }
+    .kpi-sub {
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .kpi-sub.positive {
+        color: var(--success);
+    }
+    .kpi-sub.neutral {
+        color: var(--muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1100px) {
+        .specs-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 640px) {
+        .specs-grid {
+            grid-template-columns: 1fr;
+        }
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+        .hero-banner {
+            padding: 18px 18px 16px 18px;
+        }
     }
 
     /* Card Box */
     .content-box {
-        background: white;
+        background: var(--bg-card);
         border-radius: 14px;
         padding: 22px;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        border: 1px solid var(--border-card);
+        box-shadow: var(--shadow-card);
         margin-bottom: 20px;
     }
     .box-title {
         font-size: 1.15rem;
         font-weight: 700;
-        color: #0F172A;
+        color: var(--text);
         margin-bottom: 12px;
         display: flex;
         align-items: center;
         gap: 8px;
     }
-    
+
     /* Alert Advice Box */
     .advice-box {
         background: #F0FDF4;
@@ -244,68 +333,68 @@ st.markdown("""
         color: #991B1B;
     }
 
-    /* Enterprise Full-Width Tabs */
+    /* Pill / Segmented Control Navigation Tabs */
     div[data-testid="stTabs"] {
         width: 100% !important;
-        margin-top: 8px !important;
+        margin-top: 4px !important;
     }
     div[data-testid="stTabs"] [role="tablist"],
     div[data-testid="stTabs"] div[data-baseweb="tab-list"] {
         display: flex !important;
         flex-direction: row !important;
         width: 100% !important;
-        background: #F1F5F9 !important;
-        border: 1px solid #CBD5E1 !important;
-        border-radius: 10px !important;
+        background: var(--bg-subtle) !important;
+        border: 1px solid var(--border-card) !important;
+        border-radius: 12px !important;
         padding: 5px !important;
         gap: 6px !important;
         box-sizing: border-box !important;
+        overflow-x: auto !important;
     }
     div[data-testid="stTabs"] [role="tab"],
     div[data-testid="stTabs"] button[role="tab"],
     div[data-testid="stTabs"] div[role="tab"] {
         flex: 1 1 0% !important;
         width: 100% !important;
-        height: 44px !important;
+        height: 42px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
         text-align: center !important;
         background-color: transparent !important;
         border: 1px solid transparent !important;
-        border-radius: 7px !important;
-        padding: 0 8px !important;
+        border-radius: 9px !important;
+        padding: 0 12px !important;
         margin: 0 !important;
         cursor: pointer !important;
-        transition: all 0.18s ease-in-out !important;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
     }
     div[data-testid="stTabs"] [role="tab"] p,
     div[data-testid="stTabs"] [role="tab"] div,
     div[data-testid="stTabs"] [role="tab"] span {
-        font-size: 0.90rem !important;
+        font-size: 0.88rem !important;
         font-weight: 600 !important;
-        color: #475569 !important;
+        color: var(--muted) !important;
         margin: 0 !important;
         white-space: nowrap !important;
-        transition: color 0.18s ease !important;
+        transition: color 0.2s ease !important;
     }
     div[data-testid="stTabs"] [role="tab"]:hover {
-        background-color: rgba(255, 255, 255, 0.7) !important;
-        border-color: #E2E8F0 !important;
+        background-color: rgba(11, 77, 162, 0.08) !important;
     }
     div[data-testid="stTabs"] [role="tab"]:hover p,
     div[data-testid="stTabs"] [role="tab"]:hover span {
-        color: #0F172A !important;
+        color: var(--text) !important;
     }
     div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
-        background-color: #FFFFFF !important;
-        border: 1px solid #94A3B8 !important;
-        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+        background-color: var(--primary) !important;
+        border-color: var(--primary) !important;
+        box-shadow: 0 2px 8px rgba(11, 77, 162, 0.25) !important;
     }
     div[data-testid="stTabs"] [role="tab"][aria-selected="true"] p,
     div[data-testid="stTabs"] [role="tab"][aria-selected="true"] span,
     div[data-testid="stTabs"] [role="tab"][aria-selected="true"] div {
-        color: #1E40AF !important;
+        color: #FFFFFF !important;
         font-weight: 700 !important;
     }
     /* Hide default red highlight bar / border */
@@ -632,93 +721,99 @@ def load_serving_model():
 
 model_artifact = load_serving_model()
 
-# ==========================================
-# HERO BANNER ĐẦU TRANG
-# ==========================================
-st.markdown("""
-<div class="hero-banner">
-    <div class="hero-top-kicker">
-        <span class="kicker-badge">HỆ THỐNG DỮ LIỆU LỚN & ML PHÂN TÁN</span>
-        <span class="kicker-dataset">Bộ dữ liệu thực nghiệm: <strong>Citi Bike NYC Open Data</strong> (Quy mô 14.9M+ bản ghi)</span>
-    </div>
-    <div class="hero-title">Nền tảng Phân tích Dữ liệu lớn Phân tán & Dự báo Nhu cầu Thuê xe</div>
-    <div class="hero-subtitle">
-        Mô hình hóa chu kỳ không gian - thời gian phục vụ bài toán tối ưu hóa điều phối vận hành đô thị thông minh
-    </div>
-    <div class="hero-specs-header">ĐẶC TẢ VAI TRÒ 5 THÀNH PHẦN KIẾN TRÚC KỸ THUẬT CỐT LÕI</div>
-    <div class="specs-grid">
-        <div class="spec-card">
-            <div class="spec-role role-storage">1. Hạ tầng Lưu trữ</div>
-            <div class="spec-tech">Hadoop HDFS 3.3.6</div>
-            <div class="spec-desc">Data Lake phân tán, lưu trữ dữ liệu thô & phân vùng an toàn (Replication = 2)</div>
-        </div>
-        <div class="spec-card">
-            <div class="spec-role role-compute">2. Động cơ Tính toán</div>
-            <div class="spec-tech">Apache Spark 3.5.1</div>
-            <div class="spec-desc">PySpark Standalone Cluster, xử lý song song ETL & tổng hợp In-Memory cực nhanh</div>
-        </div>
-        <div class="spec-card">
-            <div class="spec-role role-mllib">3. Thuật toán Dự báo</div>
-            <div class="spec-tech">Spark MLlib Core</div>
-            <div class="spec-desc">Pipeline hồi quy phân tán (Linear Regression & Random Forest) đánh giá RMSE/MAE</div>
-        </div>
-        <div class="spec-card">
-            <div class="spec-role role-leakage">4. Chuẩn hóa Quy trình</div>
-            <div class="spec-tech">Zero Data Leakage</div>
-            <div class="spec-desc">Time-based Split theo dòng thời gian thực, tuyệt đối không dùng dữ liệu tương lai</div>
-        </div>
-        <div class="spec-card">
-            <div class="spec-role role-horizon">5. Mục tiêu Nghiệp vụ</div>
-            <div class="spec-tech">Horizon h = 1 Giờ</div>
-            <div class="spec-desc">Dự báo sớm nhu cầu xe từng trạm trước 1 giờ để đội xe kịp tái phân bổ điều phối</div>
-        </div>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+def render_hero(hero_cfg):
+    cards_html = "".join(
+        f'<div class="spec-card">'
+        f'<div class="spec-head"><span class="spec-icon">{c["icon"]}</span><span class="spec-role">{c["role"]}</span></div>'
+        f'<div class="spec-tech">{c["tech"]}</div>'
+        f'<div class="spec-desc">{c["desc"]}</div>'
+        f'</div>'
+        for c in hero_cfg["cards"]
+    )
+    st.markdown(
+        f'<div class="hero-banner">'
+        f'<div class="hero-top-kicker">'
+        f'<span class="kicker-badge">{hero_cfg["badge"]}</span>'
+        f'<span class="kicker-dataset">{hero_cfg["dataset_label"]}</span>'
+        f'</div>'
+        f'<div class="hero-title">{hero_cfg["title"]}</div>'
+        f'<div class="hero-subtitle">{hero_cfg["subtitle"]}</div>'
+        f'<div class="specs-grid">{cards_html}</div>'
+        f'</div>',
+        unsafe_allow_html=True
+    )
+
+
+def render_kpis(kpi_items):
+    cards_html = "".join(
+        f'<div class="kpi-card">'
+        f'<div>'
+        f'<div class="kpi-top">'
+        f'<span class="kpi-label">{item["label"]}</span>'
+        f'<span class="kpi-icon">{item["icon"]}</span>'
+        f'</div>'
+        f'<div class="kpi-value">{item["value"]}</div>'
+        f'</div>'
+        f'<div class="kpi-sub {item["tone"]}">{item["sub"]}</div>'
+        f'</div>'
+        for item in kpi_items
+    )
+    st.markdown(f'<div class="kpi-grid">{cards_html}</div>', unsafe_allow_html=True)
+
+
+inject_css()
+
+HERO_DATA = {
+    "badge": "ĐỒ ÁN BIG DATA",
+    "dataset_label": "Dữ liệu: <strong>Citi Bike NYC 2024</strong> (4 mùa • 14,98 triệu chuyến đi)",
+    "title": "Phân tích và dự báo nhu cầu sử dụng xe công cộng",
+    "subtitle": "Khai phá quy luật nhu cầu theo không gian – thời gian và dự báo lưu lượng thuê xe từng trạm bằng Hadoop HDFS &amp; Apache Spark.",
+    "cards": [
+        {"icon": "🗄️", "role": "Lưu trữ phân tán", "tech": "Hadoop HDFS 3.3.6", "desc": "5 tầng dữ liệu, Parquet nén Snappy, nhân bản ×2"},
+        {"icon": "⚡", "role": "Xử lý dữ liệu lớn", "tech": "Apache Spark 3.5.1", "desc": "Làm sạch 98,87% &amp; lưới Zero-filling 1,15M dòng"},
+        {"icon": "🌲", "role": "Mô hình dự báo", "tech": "Spark MLlib • RF", "desc": "So sánh 8 mô hình, Random Forest hạng #1"},
+        {"icon": "🛡️", "role": "Chống rò rỉ dữ liệu", "tech": "Time-based Split", "desc": "Chia theo ngày, 16 đặc trưng, đóng băng Train"},
+        {"icon": "⏱️", "role": "Ứng dụng điều phối", "tech": "Chân trời h = 1 giờ", "desc": "Đối chứng Test &amp; dự báo 24h toàn mạng lưới"},
+    ]
+}
 
 # ==========================================
-# KPI METRICS CARDS TỔNG QUAN
+# RENDER HERO BANNER & KPI METRICS CARDS
 # ==========================================
-col1, col2, col3, col4 = st.columns(4)
+render_hero(HERO_DATA)
 
-with col1:
-    st.markdown("""
-    <div class="kpi-card">
-        <div class="kpi-label">Tổng lượt thuê nạp</div>
-        <div class="kpi-value">14,978,098</div>
-        <div class="kpi-desc">✓ Tỷ lệ sạch 98.87% (14.8M hợp lệ)</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col2:
-    st.markdown("""
-    <div class="kpi-card">
-        <div class="kpi-label">Quy mô phân tích</div>
-        <div class="kpi-value">Top 400 Trạm</div>
-        <div class="kpi-desc neutral">Bận rộn nhất khu vực NYC</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col3:
-    st.markdown("""
-    <div class="kpi-card">
-        <div class="kpi-label">Loại phương tiện</div>
-        <div class="kpi-value">48.8%</div>
-        <div class="kpi-desc">Xe đạp điện (Classic bike 51.2%)</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col4:
-    best_rmse = df_metrics['rmse'].min() if df_metrics is not None else 2.733
-    st.markdown(f"""
-    <div class="kpi-card">
-        <div class="kpi-label">Mô hình tốt nhất</div>
-        <div class="kpi-value">{best_rmse:.2f}</div>
-        <div class="kpi-desc">Random Forest (Giảm 28% RMSE)</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+best_rmse = df_metrics['rmse'].min() if df_metrics is not None else 2.733
+KPI_ITEMS = [
+    {
+        "icon": "📊",
+        "label": "Tổng lượt thuê nạp",
+        "value": "14,978,098",
+        "sub": "✓ Tỷ lệ sạch 98.87% (14.8M hợp lệ)",
+        "tone": "positive"
+    },
+    {
+        "icon": "📍",
+        "label": "Quy mô phân tích",
+        "value": "Top 400 Trạm",
+        "sub": "Bận rộn nhất khu vực NYC (46.91% lưu lượng)",
+        "tone": "neutral"
+    },
+    {
+        "icon": "🚲",
+        "label": "Loại phương tiện",
+        "value": "48.8%",
+        "sub": "Xe đạp điện (Classic bike 51.2%)",
+        "tone": "positive"
+    },
+    {
+        "icon": "🏆",
+        "label": "Mô hình tốt nhất",
+        "value": f"{best_rmse:.2f}",
+        "sub": "✓ Random Forest (Giảm 28% RMSE)",
+        "tone": "positive"
+    },
+]
+render_kpis(KPI_ITEMS)
 
 # ==========================================
 # CÁC TAB CHỨC NĂNG CHÍNH
@@ -1244,6 +1339,117 @@ with tab4:
     table_html = table_header + "".join(table_rows) + table_footer
     st.markdown(table_html, unsafe_allow_html=True)
 
+    # Explainable AI: Feature Importance của Random Forest (đặt trên phần Tổng kết & Kết luận)
+    if model_artifact is not None and 'model' in model_artifact and hasattr(model_artifact['model'], 'feature_importances_'):
+        st.markdown('<div style="margin-top: 16px;"></div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(
+                '<div class="sim-header"><span>🔍 Giải thích Mô hình (Explainable AI) — Mức độ Quan trọng của 16 Đặc trưng</span>'
+                '<span class="sim-tag-live">Random Forest Feature Importance</span></div>',
+                unsafe_allow_html=True
+            )
+            feat_labels = {
+                'lag_1': 'lag_1 • 1 giờ trước',
+                'roll_mean_3': 'roll_mean_3 • TB 3 giờ gần nhất',
+                'station_mean': 'station_mean • TB lịch sử trạm',
+                'lag_24': 'lag_24 • Cùng giờ hôm trước',
+                'lag_168': 'lag_168 • Cùng giờ tuần trước',
+                'hour_sin': 'hour_sin • Chu kỳ giờ (Sin)',
+                'hour_cos': 'hour_cos • Chu kỳ giờ (Cos)',
+                'hour': 'hour • Khung giờ (0-23)',
+                'is_peak': 'is_peak • Giờ cao điểm',
+                'dow_sin': 'dow_sin • Chu kỳ thứ (Sin)',
+                'dow_cos': 'dow_cos • Chu kỳ thứ (Cos)',
+                'dow': 'dow • Thứ trong tuần',
+                'is_weekend': 'is_weekend • Cuối tuần',
+                'lat': 'lat • Vĩ độ trạm',
+                'lng': 'lng • Kinh độ trạm',
+                'month': 'month • Tháng trong năm'
+            }
+            feat_groups = {
+                'lag_1': 'Biến trễ & trượt', 'lag_24': 'Biến trễ & trượt',
+                'lag_168': 'Biến trễ & trượt', 'roll_mean_3': 'Biến trễ & trượt',
+                'hour_sin': 'Chu kỳ Sin/Cos', 'hour_cos': 'Chu kỳ Sin/Cos',
+                'dow_sin': 'Chu kỳ Sin/Cos', 'dow_cos': 'Chu kỳ Sin/Cos',
+                'hour': 'Biến lịch', 'dow': 'Biến lịch', 'month': 'Biến lịch',
+                'is_weekend': 'Biến lịch', 'is_peak': 'Biến lịch',
+                'lat': 'Không gian & trạm', 'lng': 'Không gian & trạm', 'station_mean': 'Không gian & trạm'
+            }
+            rf_feats = model_artifact.get('features', [])
+            rf_imps = model_artifact['model'].feature_importances_ * 100.0
+            df_imp_all = pd.DataFrame({
+                'raw': rf_feats,
+                'Đặc trưng': [feat_labels.get(f, f) for f in rf_feats],
+                'Nhóm': [feat_groups.get(f, 'Khác') for f in rf_feats],
+                'Tầm quan trọng (%)': rf_imps
+            }).sort_values('Tầm quan trọng (%)', ascending=False).reset_index(drop=True)
+
+            col_fi_bar, col_fi_donut = st.columns([7, 5], gap="large")
+
+            with col_fi_bar:
+                df_top8 = df_imp_all.head(8).iloc[::-1].reset_index(drop=True)
+                bar_colors = ['#94A3B8', '#94A3B8', '#64748B', '#64748B', '#38BDF8', '#0EA5E9', '#2563EB', '#1E3A8A']
+                fig_imp = go.Figure(go.Bar(
+                    x=df_top8['Tầm quan trọng (%)'],
+                    y=df_top8['Đặc trưng'],
+                    orientation='h',
+                    marker=dict(color=bar_colors[:len(df_top8)], line=dict(width=0)),
+                    text=[f"<b>{v:.1f}%</b>" for v in df_top8['Tầm quan trọng (%)']],
+                    textposition='outside',
+                    textfont=dict(size=12, color='#0F172A'),
+                    hovertemplate='<b>%{y}</b><br>Đóng góp: %{x:.2f}%<extra></extra>'
+                ))
+                fig_imp.update_layout(
+                    title=dict(text='Top 8 Đặc trưng Ảnh hưởng Mạnh nhất', font=dict(size=13, color='#334155'), x=0),
+                    height=330,
+                    margin=dict(l=10, r=55, t=35, b=15),
+                    plot_bgcolor='white',
+                    paper_bgcolor='white',
+                    xaxis=dict(
+                        showgrid=True, gridcolor='#F1F5F9', zeroline=False,
+                        range=[0, max(62, float(df_top8['Tầm quan trọng (%)'].max()) + 10)],
+                        title=dict(text='Tỷ trọng đóng góp (%)', font=dict(size=11, color='#64748B')),
+                        tickfont=dict(size=11, color='#64748B')
+                    ),
+                    yaxis=dict(showgrid=False, tickfont=dict(size=12, color='#1E293B'))
+                )
+                st.plotly_chart(fig_imp, use_container_width=True)
+
+            with col_fi_donut:
+                df_grp = df_imp_all.groupby('Nhóm', as_index=False)['Tầm quan trọng (%)'].sum().sort_values('Tầm quan trọng (%)', ascending=False)
+                grp_color_map = {
+                    'Biến trễ & trượt': '#2563EB',
+                    'Chu kỳ Sin/Cos': '#7C3AED',
+                    'Biến lịch': '#F59E0B',
+                    'Không gian & trạm': '#10B981'
+                }
+                fig_grp = go.Figure(go.Pie(
+                    labels=df_grp['Nhóm'],
+                    values=df_grp['Tầm quan trọng (%)'],
+                    hole=0.60,
+                    marker=dict(colors=[grp_color_map.get(g, '#94A3B8') for g in df_grp['Nhóm']], line=dict(color='white', width=2)),
+                    textinfo='percent',
+                    textposition='outside',
+                    textfont=dict(size=11, color='#1E293B'),
+                    hovertemplate='<b>%{label}</b><br>Tổng đóng góp: %{value:.1f}%<extra></extra>'
+                ))
+                top3_sum = float(df_imp_all.head(3)['Tầm quan trọng (%)'].sum())
+                fig_grp.update_layout(
+                    title=dict(text='Phân bổ theo 4 Nhóm Đặc trưng', font=dict(size=13, color='#334155'), x=0.5),
+                    height=225,
+                    margin=dict(l=10, r=10, t=35, b=5),
+                    showlegend=True,
+                    legend=dict(orientation='h', yanchor='bottom', y=-0.22, xanchor='center', x=0.5, font=dict(size=10.5)),
+                    annotations=[dict(text=f"<b>{top3_sum:.1f}%</b><br><span style='font-size:10px;color:#64748B'>Top 3 Lags</span>", x=0.5, y=0.5, font_size=15, font_color='#1E3A8A', showarrow=False)]
+                )
+                st.plotly_chart(fig_grp, use_container_width=True)
+                st.markdown(
+                    f'<div style="background:#EFF6FF;border-left:4px solid #2563EB;border-radius:8px;padding:10px 12px;font-size:0.82rem;color:#1E3A8A;line-height:1.45;margin-top:4px;">'
+                    f'<b>💡 Nhận định XAI:</b> Ba biến trễ (<b>lag_1</b>, <b>lag_168</b>, <b>lag_24</b>) chi phối <b>{top3_sum:.1f}%</b> quyết định dự báo, khẳng định tính quán tính ngắn hạn và chu kỳ tuần hoàn mạnh mẽ của nhu cầu thuê xe đô thị.'
+                    f'</div>',
+                    unsafe_allow_html=True
+                )
+
     st.markdown("""
     <div class="content-box" style="border: 1px solid #E2E8F0; background: #FFFFFF; border-radius: 14px; padding: 22px 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); margin-top: 16px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; border-bottom: 1px solid #F1F5F9; padding-bottom: 10px;">
@@ -1288,54 +1494,6 @@ with tab4:
         </div>
     </div>
     """, unsafe_allow_html=True)
-
-    # Explainable AI: Feature Importance của Random Forest
-    if model_artifact is not None and 'model' in model_artifact and hasattr(model_artifact['model'], 'feature_importances_'):
-        with st.container(border=True):
-            st.markdown('<div class="sim-header"><span>🔍 Giải thích Mô hình (Explainable AI) — Mức độ Quan trọng của 16 Đặc trưng</span><span class="sim-tag-live">Random Forest Feature Importance</span></div>', unsafe_allow_html=True)
-            feat_labels = {
-                'lag_1': 'lag_1 (1 giờ trước)',
-                'roll_mean_3': 'roll_mean_3 (TB 3 giờ gần nhất)',
-                'station_mean': 'station_mean (TB lịch sử trạm)',
-                'lag_24': 'lag_24 (Cùng giờ hôm trước)',
-                'lag_168': 'lag_168 (Cùng giờ tuần trước)',
-                'hour_sin': 'hour_sin (Chu kỳ giờ - Sin)',
-                'hour_cos': 'hour_cos (Chu kỳ giờ - Cos)',
-                'hour': 'hour (Khung giờ 0-23)',
-                'is_peak': 'is_peak (Cờ giờ cao điểm)',
-                'dow_sin': 'dow_sin (Chu kỳ thứ - Sin)',
-                'dow_cos': 'dow_cos (Chu kỳ thứ - Cos)',
-                'dow': 'dow (Thứ trong tuần)',
-                'is_weekend': 'is_weekend (Cờ cuối tuần)',
-                'lat': 'lat (Vĩ độ trạm)',
-                'lng': 'lng (Kinh độ trạm)',
-                'month': 'month (Tháng trong năm)'
-            }
-            rf_feats = model_artifact.get('features', [])
-            rf_imps = model_artifact['model'].feature_importances_
-            df_imp = pd.DataFrame({
-                'Đặc trưng': [feat_labels.get(f, f) for f in rf_feats],
-                'Tầm quan trọng (%)': rf_imps * 100.0
-            }).sort_values('Tầm quan trọng (%)', ascending=True)
-            fig_imp = px.bar(
-                df_imp,
-                x='Tầm quan trọng (%)',
-                y='Đặc trưng',
-                orientation='h',
-                text=df_imp['Tầm quan trọng (%)'].apply(lambda x: f"{x:.1f}%"),
-                color='Tầm quan trọng (%)',
-                color_continuous_scale='Blues'
-            )
-            fig_imp.update_layout(
-                height=420,
-                margin=dict(l=10, r=40, t=10, b=10),
-                plot_bgcolor='white',
-                coloraxis_showscale=False,
-                xaxis=dict(showgrid=True, gridcolor='#F1F5F9', title='Mức độ đóng góp vào quyết định dự báo (%)'),
-                yaxis=dict(showgrid=False, title='')
-            )
-            fig_imp.update_traces(textposition='outside')
-            st.plotly_chart(fig_imp, use_container_width=True)
 
 # ----------------------------------------------------
 # TAB 5: MÔ PHỎNG DỰ BÁO VÀ HỖ TRỢ ĐIỀU PHỐI (TEST INFERENCE & FUTURE FORECASTING)
