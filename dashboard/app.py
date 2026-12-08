@@ -968,8 +968,7 @@ with tab2:
                 [
                     "🗺️ Bản đồ phố OpenStreetMap",
                     "🛰️ Ảnh vệ tinh thực tế Esri",
-                    "🛣️ Bản đồ giao thông Esri",
-                    "🌆 Bản đồ đô thị Carto Voyager"
+                    "🛣️ Bản đồ giao thông Esri"
                 ]
             )
         with c_filter4:
@@ -1064,19 +1063,12 @@ with tab2:
                 name="Địa danh & Tên đường",
                 overlay=True
             ).add_to(m)
-        elif map_style == "🛣️ Bản đồ giao thông Esri":
+        else:
             m = folium.Map(location=[40.738, -73.985], zoom_start=13, tiles=None)
             folium.TileLayer(
                 tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
                 attr="Esri World Street Map",
                 name="Bản đồ Giao thông Esri"
-            ).add_to(m)
-        else:
-            m = folium.Map(location=[40.738, -73.985], zoom_start=13, tiles=None)
-            folium.TileLayer(
-                tiles="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-                attr="&copy; OpenStreetMap &copy; CARTO",
-                name="Carto Voyager"
             ).add_to(m)
 
         show_heat = "Nhiệt" in view_mode
