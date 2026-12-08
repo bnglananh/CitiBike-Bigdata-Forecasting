@@ -1172,17 +1172,57 @@ with tab3:
     if df_station is not None:
         col_s1, col_s2 = st.columns([3, 2])
         with col_s1:
-            fig_bar_st = px.bar(
-                df_station.sort_values('total_trips', ascending=True),
-                x='total_trips', y='station_name',
-                orientation='h',
-                labels={'total_trips': 'Tổng lượt thuê', 'station_name': 'Tên trạm'},
-                title="<b>Top 20 Trạm có lượt thuê lớn nhất toàn hệ thống</b>",
-                color='total_trips',
-                color_continuous_scale='Reds'
-            )
-            fig_bar_st.update_layout(plot_bgcolor='white', height=600, coloraxis_showscale=False)
-            st.plotly_chart(fig_bar_st, use_container_width=True)
+            with st.container(border=True):
+                df_bar_plot = df_station.sort_values('total_trips', ascending=True).reset_index(drop=True)
+                n_bars = len(df_bar_plot)
+                bar_palette = []
+                for i_b in range(n_bars):
+                    rank_from_top = n_bars - i_b
+                    if rank_from_top == 1:
+                        bar_palette.append('#DC2626')
+                    elif rank_from_top <= 3:
+                        bar_palette.append('#EA580C')
+                    elif rank_from_top <= 10:
+                        bar_palette.append('#0B4DA2')
+                    else:
+                        bar_palette.append('#3B82F6')
+
+                fig_bar_st = go.Figure(go.Bar(
+                    x=df_bar_plot['total_trips'],
+                    y=df_bar_plot['station_name'],
+                    orientation='h',
+                    marker=dict(color=bar_palette, line=dict(width=0)),
+                    text=[f"<b>{int(v):,}</b>" for v in df_bar_plot['total_trips']],
+                    textposition='outside',
+                    textfont=dict(size=11.5, color='#0F172A'),
+                    hovertemplate='<b>%{y}</b><br>Tổng lượt thuê: %{x:,}<extra></extra>'
+                ))
+                max_x_val = float(df_bar_plot['total_trips'].max()) if n_bars > 0 else 1000.0
+                fig_bar_st.update_layout(
+                    title=dict(
+                        text='<b>Top 20 Trạm có lượt thuê lớn nhất toàn hệ thống</b>',
+                        font=dict(size=15, color='#0F172A'),
+                        x=0
+                    ),
+                    plot_bgcolor='#FFFFFF',
+                    paper_bgcolor='#FFFFFF',
+                    height=585,
+                    margin=dict(l=10, r=55, t=42, b=15),
+                    xaxis=dict(
+                        title=dict(text='Tổng lượt thuê', font=dict(size=12.5, color='#1E293B')),
+                        tickfont=dict(size=11.5, color='#1E293B'),
+                        showgrid=True,
+                        gridcolor='#E2E8F0',
+                        zeroline=False,
+                        range=[0, max_x_val * 1.14]
+                    ),
+                    yaxis=dict(
+                        title='',
+                        tickfont=dict(size=12, color='#0F172A'),
+                        showgrid=False
+                    )
+                )
+                st.plotly_chart(fig_bar_st, use_container_width=True)
 
         with col_s2:
             df_st_sorted = df_station.sort_values('total_trips', ascending=False).reset_index(drop=True)
