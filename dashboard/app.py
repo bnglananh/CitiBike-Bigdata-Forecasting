@@ -38,16 +38,15 @@ st.markdown("""
         font-family: 'Plus Jakarta Sans', sans-serif;
     }
     
-    /* Hero Header - Clean Modern Analytics Style */
+    /* Hero Header - Citi Bike Royal Blue Enterprise Style */
     .hero-banner {
-        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-        border-radius: 14px;
-        padding: 24px 28px 20px 28px;
-        margin-bottom: 20px;
-        color: #0F172A;
-        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
-        border: 1px solid #E2E8F0;
-        border-top: 4px solid #1D4ED8;
+        background: linear-gradient(125deg, #0A2E6E 0%, #0055B8 55%, #0284C7 100%);
+        border-radius: 16px;
+        padding: 26px 30px 22px 30px;
+        margin-bottom: 22px;
+        color: #FFFFFF;
+        box-shadow: 0 10px 28px rgba(0, 85, 184, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         position: relative;
     }
     .hero-top-kicker {
@@ -58,36 +57,40 @@ st.markdown("""
         flex-wrap: wrap;
     }
     .kicker-badge {
-        background: #EFF6FF;
-        border: 1px solid #DBEAFE;
-        color: #1D4ED8;
+        background: #FFFFFF;
+        color: #0055B8;
         font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        padding: 3px 10px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        padding: 4px 12px;
         border-radius: 999px;
         text-transform: uppercase;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
     .kicker-dataset {
-        color: #64748B;
-        font-size: 0.80rem;
-        padding: 2px 4px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #E0F2FE;
+        font-size: 0.78rem;
+        padding: 3px 12px;
+        border-radius: 999px;
     }
     .kicker-dataset strong {
-        color: #334155;
-        font-weight: 600;
+        color: #FFFFFF;
+        font-weight: 700;
     }
     .hero-title {
-        font-size: 1.95rem;
+        font-size: 2.0rem;
         font-weight: 800;
-        letter-spacing: -0.025em;
+        letter-spacing: -0.02em;
         margin: 0;
-        color: #0F172A;
+        color: #FFFFFF;
         line-height: 1.25;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
     .hero-subtitle {
-        font-size: 0.94rem;
-        color: #475569;
+        font-size: 0.95rem;
+        color: #E0F2FE;
         margin-top: 6px;
         margin-bottom: 18px;
         font-weight: 400;
@@ -99,41 +102,43 @@ st.markdown("""
         gap: 10px;
         width: 100%;
         padding-top: 14px;
-        border-top: 1px solid #E2E8F0;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
     }
     .spec-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
+        background: rgba(255, 255, 255, 0.11);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
         border-radius: 10px;
-        padding: 10px 12px;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        padding: 11px 13px;
+        transition: background 0.15s ease, transform 0.15s ease;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
     }
     .spec-card:hover {
-        border-color: #93C5FD;
-        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+        background: rgba(255, 255, 255, 0.18);
+        transform: translateY(-2px);
     }
     .spec-role {
         font-size: 0.70rem;
-        font-weight: 600;
-        color: #64748B;
+        font-weight: 700;
+        color: #BAE6FD;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
     }
     .spec-tech {
-        font-size: 0.92rem;
+        font-size: 0.93rem;
         font-weight: 700;
-        color: #0F172A;
+        color: #FFFFFF;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .spec-desc {
         font-size: 0.75rem;
-        color: #64748B;
+        color: #E0F2FE;
         line-height: 1.35;
+        opacity: 0.92;
     }
     /* Accent roles */
     .role-storage { color: #38BDF8; }
