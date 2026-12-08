@@ -38,122 +38,101 @@ st.markdown("""
         font-family: 'Plus Jakarta Sans', sans-serif;
     }
     
-    /* Hero Header */
+    /* Hero Header - Clean Modern Analytics Style */
     .hero-banner {
-        background: linear-gradient(135deg, #070D18 0%, #0F172A 45%, #13233D 100%);
-        border-radius: 18px;
-        padding: 28px 32px 24px 32px;
-        margin-bottom: 24px;
-        color: white;
-        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+        border-radius: 14px;
+        padding: 24px 28px 20px 28px;
+        margin-bottom: 20px;
+        color: #0F172A;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+        border: 1px solid #E2E8F0;
+        border-top: 4px solid #1D4ED8;
         position: relative;
     }
     .hero-top-kicker {
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
+        gap: 10px;
+        margin-bottom: 10px;
         flex-wrap: wrap;
     }
     .kicker-badge {
-        background: rgba(56, 189, 248, 0.15);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        color: #38BDF8;
+        background: #EFF6FF;
+        border: 1px solid #DBEAFE;
+        color: #1D4ED8;
         font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.04em;
         padding: 3px 10px;
-        border-radius: 6px;
+        border-radius: 999px;
         text-transform: uppercase;
     }
     .kicker-dataset {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        color: #94A3B8;
-        font-size: 0.78rem;
-        padding: 3px 10px;
-        border-radius: 6px;
+        color: #64748B;
+        font-size: 0.80rem;
+        padding: 2px 4px;
     }
     .kicker-dataset strong {
-        color: #F8FAFC;
+        color: #334155;
         font-weight: 600;
     }
     .hero-title {
-        font-size: 2.15rem;
+        font-size: 1.95rem;
         font-weight: 800;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.025em;
         margin: 0;
-        background: linear-gradient(90deg, #FFFFFF 0%, #E0F2FE 45%, #7DD3FC 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        line-height: 1.3;
+        color: #0F172A;
+        line-height: 1.25;
     }
     .hero-subtitle {
-        font-size: 1.0rem;
-        color: #CBD5E1;
-        margin-top: 8px;
-        margin-bottom: 22px;
+        font-size: 0.94rem;
+        color: #475569;
+        margin-top: 6px;
+        margin-bottom: 18px;
         font-weight: 400;
         line-height: 1.5;
-    }
-    .hero-specs-header {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #94A3B8;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .hero-specs-header::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: rgba(255, 255, 255, 0.12);
     }
     .specs-grid {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
         width: 100%;
+        padding-top: 14px;
+        border-top: 1px solid #E2E8F0;
     }
     .spec-card {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
         border-radius: 10px;
-        padding: 12px 14px;
-        transition: all 0.2s ease;
+        padding: 10px 12px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        gap: 2px;
     }
     .spec-card:hover {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(56, 189, 248, 0.4);
-        transform: translateY(-2px);
+        border-color: #93C5FD;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
     }
     .spec-role {
         font-size: 0.70rem;
-        font-weight: 700;
+        font-weight: 600;
+        color: #64748B;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 4px;
+        letter-spacing: 0.04em;
     }
     .spec-tech {
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         font-weight: 700;
-        color: #FFFFFF;
-        margin-bottom: 4px;
+        color: #0F172A;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .spec-desc {
         font-size: 0.75rem;
-        color: #94A3B8;
+        color: #64748B;
         line-height: 1.35;
     }
     /* Accent roles */
@@ -638,39 +617,38 @@ model_artifact = load_serving_model()
 st.markdown("""
 <div class="hero-banner">
     <div class="hero-top-kicker">
-        <span class="kicker-badge">HỆ THỐNG DỮ LIỆU LỚN & ML PHÂN TÁN</span>
-        <span class="kicker-dataset">Bộ dữ liệu thực nghiệm: <strong>Citi Bike NYC Open Data</strong> (Quy mô 14.9M+ bản ghi)</span>
+        <span class="kicker-badge">Đồ án Big Data</span>
+        <span class="kicker-dataset">Dữ liệu: <strong>Citi Bike NYC 2024</strong> (4 mùa • 14,98 triệu chuyến đi)</span>
     </div>
-    <div class="hero-title">Nền tảng Phân tích Dữ liệu lớn Phân tán & Dự báo Nhu cầu Thuê xe</div>
+    <div class="hero-title">Phân tích và dự báo nhu cầu sử dụng xe công cộng</div>
     <div class="hero-subtitle">
-        Mô hình hóa chu kỳ không gian - thời gian phục vụ bài toán tối ưu hóa điều phối vận hành đô thị thông minh
+        Khai phá quy luật nhu cầu theo không gian – thời gian và dự báo lưu lượng thuê xe từng trạm bằng Hadoop HDFS &amp; Apache Spark.
     </div>
-    <div class="hero-specs-header">ĐẶC TẢ VAI TRÒ 5 THÀNH PHẦN KIẾN TRÚC KỸ THUẬT CỐT LÕI</div>
     <div class="specs-grid">
         <div class="spec-card">
-            <div class="spec-role role-storage">1. Hạ tầng Lưu trữ</div>
+            <div class="spec-role">Lưu trữ phân tán</div>
             <div class="spec-tech">Hadoop HDFS 3.3.6</div>
-            <div class="spec-desc">Data Lake phân tán, lưu trữ dữ liệu thô & phân vùng an toàn (Replication = 2)</div>
+            <div class="spec-desc">5 tầng dữ liệu, Parquet nén Snappy, nhân bản ×2</div>
         </div>
         <div class="spec-card">
-            <div class="spec-role role-compute">2. Động cơ Tính toán</div>
+            <div class="spec-role">Xử lý dữ liệu lớn</div>
             <div class="spec-tech">Apache Spark 3.5.1</div>
-            <div class="spec-desc">PySpark Standalone Cluster, xử lý song song ETL & tổng hợp In-Memory cực nhanh</div>
+            <div class="spec-desc">Làm sạch 98,87% &amp; lưới Zero-filling 1,15M dòng</div>
         </div>
         <div class="spec-card">
-            <div class="spec-role role-mllib">3. Thuật toán Dự báo</div>
-            <div class="spec-tech">Spark MLlib Core</div>
-            <div class="spec-desc">Pipeline hồi quy phân tán (Linear Regression & Random Forest) đánh giá RMSE/MAE</div>
+            <div class="spec-role">Mô hình dự báo</div>
+            <div class="spec-tech">Spark MLlib • RF</div>
+            <div class="spec-desc">So sánh 8 mô hình, Random Forest hạng #1</div>
         </div>
         <div class="spec-card">
-            <div class="spec-role role-leakage">4. Chuẩn hóa Quy trình</div>
-            <div class="spec-tech">Zero Data Leakage</div>
-            <div class="spec-desc">Time-based Split theo dòng thời gian thực, tuyệt đối không dùng dữ liệu tương lai</div>
+            <div class="spec-role">Chống rò rỉ dữ liệu</div>
+            <div class="spec-tech">Time-based Split</div>
+            <div class="spec-desc">Chia theo ngày, 16 đặc trưng, đóng băng Train</div>
         </div>
         <div class="spec-card">
-            <div class="spec-role role-horizon">5. Mục tiêu Nghiệp vụ</div>
-            <div class="spec-tech">Horizon h = 1 Giờ</div>
-            <div class="spec-desc">Dự báo sớm nhu cầu xe từng trạm trước 1 giờ để đội xe kịp tái phân bổ điều phối</div>
+            <div class="spec-role">Ứng dụng điều phối</div>
+            <div class="spec-tech">Chân trời h = 1 giờ</div>
+            <div class="spec-desc">Đối chứng Test &amp; dự báo 24h toàn mạng lưới</div>
         </div>
     </div>
 </div>
