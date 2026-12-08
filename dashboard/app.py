@@ -136,14 +136,12 @@ def inject_css():
         z-index: 1;
     }
     .hero-subtitle {
-        font-size: 14px;
-        color: rgba(226, 242, 255, 0.86);
-        margin-top: 5px;
+        font-size: 15px;
+        color: #F8FAFC;
+        margin-top: 6px;
         margin-bottom: 14px;
-        font-weight: 400;
-        line-height: 1.45;
-        position: relative;
-        z-index: 1;
+        font-weight: 500;
+        line-height: 1.5;
     }
     .specs-grid {
         display: grid;
